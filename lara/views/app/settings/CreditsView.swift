@@ -11,6 +11,9 @@ struct CreditsView: View {
     var body: some View {
         NavigationStack {
             List {
+                LinkCreditCell(name: "Mr. Potato", description: "Glasser developer — X: @Thetechguy62893", url: "https://github.com/Mr-P0tat00") {
+                    LocalCreditIcon(imageName: "MrPotatoAvatar")
+                }
                 LinkCreditCell(name: "Ping-2o", description: "lara-f2 fork maintainer (upstream codebase)", url: "https://github.com/Ping-2o") {
                     LinkCreditIcon(url: "https://github.com/Ping-2o.png")
                 }
@@ -129,12 +132,30 @@ struct CreditsView: View {
                     LinkCreditIcon(url: "https://github.com/Siguza.png")
                 }
                 Section(header: HeaderLabel(text: "License notices", icon: "doc.text")) {
-                    Text("Glasser is a standalone Liquid Glass tuning app built on the open-source lara-f2 codebase, distributed under GNU AGPL-3.0. Ported Cyanide feature logic/UI is AGPL-3.0 (kolbicz/Cyanide). Ported Fluidity animation-speed logic/UI is GPL-3.0 (RomashkaTea/Fluidity), based on Terminus (0xjohnny, ecc521, forcequit, htrowii, weezerOSINT, Zword, Alfie CG, opa334, wh1te4ever, Siguza as applicable). Cylinder-Reborn and original Cylinder logic, bundled Lua effect scripts, and UI are MIT (Copyright (c) 2014 Reed Weichler; Copyright (c) 2021-2026 Ryan Nair), with script credits to Beta382, JGTweaks, KnifeOfPi, Qaanol, ViktorX11, cylgom, gertab, r_idn, rweichler and supermamon. Embedded Lua 5.5.1 is Copyright (c) 1994-2026 Lua.org, PUC-Rio, MIT. Terminus (0xjohnny and contributors) ANE transport/templates and profile-invariant work are GPL-3.0; Terminus-derived files are marked in NOTICE_Terminus.txt with the full GPL-3.0 text in LICENSE_Terminus_GPL-3.0.txt. Full license texts are bundled in the app and repository (LICENSE, LICENSE_Cyanide_*.txt, LICENSE_Fluidity_GPL-3.0.txt, LICENSE_Cylinder_MIT.txt, LICENSE_Lua_MIT.txt, NOTICE_Cylinder.txt, LICENSE_Terminus_GPL-3.0.txt, NOTICE_Terminus.txt).")
+                    Text("Glasser is a standalone Liquid Glass tuning app by Mr. Potato (X: @Thetechguy62893, GitHub: Mr-P0tat00), built on the open-source lara-f2 codebase and distributed under GNU AGPL-3.0. Ported Cyanide feature logic/UI is AGPL-3.0 (kolbicz/Cyanide). Ported Fluidity animation-speed logic/UI is GPL-3.0 (RomashkaTea/Fluidity), based on Terminus (0xjohnny, ecc521, forcequit, htrowii, weezerOSINT, Zword, Alfie CG, opa334, wh1te4ever, Siguza as applicable). Cylinder-Reborn and original Cylinder logic, bundled Lua effect scripts, and UI are MIT (Copyright (c) 2014 Reed Weichler; Copyright (c) 2021-2026 Ryan Nair), with script credits to Beta382, JGTweaks, KnifeOfPi, Qaanol, ViktorX11, cylgom, gertab, r_idn, rweichler and supermamon. Embedded Lua 5.5.1 is Copyright (c) 1994-2026 Lua.org, PUC-Rio, MIT. Terminus (0xjohnny and contributors) ANE transport/templates and profile-invariant work are GPL-3.0; Terminus-derived files are marked in NOTICE_Terminus.txt with the full GPL-3.0 text in LICENSE_Terminus_GPL-3.0.txt. Full license texts are bundled in the app and repository (LICENSE, LICENSE_Cyanide_*.txt, LICENSE_Fluidity_GPL-3.0.txt, LICENSE_Cylinder_MIT.txt, LICENSE_Lua_MIT.txt, NOTICE_Cylinder.txt, LICENSE_Terminus_GPL-3.0.txt, NOTICE_Terminus.txt).")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }
             }
             .navigationTitle("Credits")
         }
+    }
+}
+
+// Bundled (offline) credit avatar.
+private struct LocalCreditIcon: View {
+    let imageName: String
+
+    var body: some View {
+        Image(imageName)
+            .resizable()
+            .scaledToFill()
+            .frame(width: 40, height: 40)
+            .background(Color(.systemGray6))
+            .clipShape(Circle())
+            .overlay {
+                Circle()
+                    .stroke(Color.primary.opacity(0.2), lineWidth: 1)
+            }
     }
 }

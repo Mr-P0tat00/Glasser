@@ -1,6 +1,6 @@
 # Glasser
 
-Glasser is a standalone iOS app for tuning the Liquid Glass materials on iOS 26/27. It is built on top of the open-source [lara-f2](https://github.com/Ping-2o/lara-f2) codebase (GNU AGPL-3.0) and ships with its own light and dark app icons.
+Glasser is a standalone iOS app for tuning the Liquid Glass materials on iOS 26/27, made by **Mr. Potato** ([X: @Thetechguy62893](https://x.com/Thetechguy62893), [GitHub: Mr-P0tat00](https://github.com/Mr-P0tat00)). It is built on top of the open-source [lara-f2](https://github.com/Ping-2o/lara-f2) codebase (GNU AGPL-3.0) and ships with its own light and dark app icons.
 
 - **Bundle ID:** `com.mrpotato.glasser`
 - **Display name:** Glasser
