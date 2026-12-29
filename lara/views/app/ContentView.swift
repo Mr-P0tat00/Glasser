@@ -30,7 +30,7 @@ struct ContentView: View {
                 DebugSection
                 InlineLogsView()
             }
-            .navigationTitle("lara")
+            .navigationTitle("Glasser")
             .toolbar {
                 if selectedlogsdisplaymode == .toolbar {
                     Button(action: {

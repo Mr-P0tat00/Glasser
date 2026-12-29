@@ -92,7 +92,7 @@ enum InstallerCatalog {
 
         out.append(InstallerPackage(
             id: "lara.update", name: "Update Checker",
-            shortDescription: "Check GitHub releases for a newer lara-f2 build",
+            shortDescription: "Check GitHub releases for a newer Glasser build",
             version: "1.0", author: "Cyanide port", category: "Tools",
             symbolName: "arrow.triangle.2.circlepath", kind: .directTool, directDestination: .updateChecker))
 

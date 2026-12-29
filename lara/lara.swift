@@ -10,11 +10,92 @@ import UniformTypeIdentifiers
 import Darwin
 
 enum taboptions {
-    case applying, tweaks, files, logs
+    case glass, files
 }
 
 var weonadebugbuild_pjbweouttahereexclamationmark: Bool = false
 var gAutorunMode: Bool = false
+
+func flaraGlassProbe() {
+    let fm = FileManager.default
+    let fws = ["CoreMaterial", "SpringBoardHome", "SpringBoard", "ControlCenterUI", "ControlCenterUIKit", "CoverSheet", "PlatterKit", "SpringBoardFoundation", "MaterialKit"]
+    var total = 0
+    for fw in fws {
+        let dir = "/System/Library/PrivateFrameworks/\(fw).framework"
+        guard let items = try? fm.contentsOfDirectory(atPath: dir) else {
+            print("[glassprobe] \(fw): cannot list (\(String(cString: strerror(errno))))")
+            continue
+        }
+        let recipes = items.filter { $0.hasSuffix(".materialrecipe") || $0.hasSuffix(".descendantrecipe") }.sorted()
+        print("[glassprobe] \(fw): \(recipes.count) files: \(recipes.joined(separator: ", "))")
+        for name in recipes {
+            let path = dir + "/" + name
+            guard let data = fm.contents(atPath: path) else { continue }
+            total += 1
+            if let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+               let json = try? JSONSerialization.data(withJSONObject: plist, options: [.sortedKeys]),
+               let s = String(data: json, encoding: .utf8) {
+                print("[glassprobe] RECIPE \(fw)/\(name) \(s)")
+            } else {
+                print("[glassprobe] RECIPE \(fw)/\(name) UNPARSEABLE \(data.count) bytes")
+            }
+        }
+    }
+    print("[glassprobe] total=\(total)")
+    // Framework / bundle names of interest
+    for base in ["/System/Library/PrivateFrameworks", "/System/Library/Frameworks", "/System/Library/CoreServices"] {
+        if let items = try? fm.contentsOfDirectory(atPath: base) {
+            let hits = items.filter { let l = $0.lowercased(); return l.contains("glass") || l.contains("solarium") || l.contains("material") || l.contains("springboard") }.sorted()
+            print("[glassprobe] \(base) matches: \(hits.joined(separator: ", "))")
+        }
+    }
+    if let sbItems = try? fm.contentsOfDirectory(atPath: "/System/Library/CoreServices/SpringBoard.app") {
+        print("[glassprobe] SpringBoard.app entries: \(sbItems.prefix(60).joined(separator: ", "))")
+    }
+    // String scans in SpringBoard binaries for dock/glass related symbols.
+    let binaries: [(String, String)] = [
+        ("SpringBoard", "/System/Library/CoreServices/SpringBoard.app/SpringBoard"),
+        ("SpringBoardHome", "/System/Library/PrivateFrameworks/SpringBoardHome.framework/SpringBoardHome"),
+        ("CoreMaterial", "/System/Library/PrivateFrameworks/CoreMaterial.framework/CoreMaterial"),
+    ]
+    for (label, path) in binaries {
+        guard let data = fm.contents(atPath: path) else {
+            print("[glassprobe] scan \(label): cannot read \(path)")
+            continue
+        }
+        print("[glassprobe] scan \(label): \(data.count) bytes")
+        var found = Set<String>()
+        let needles: [(String, String)] = [
+            ("GlassDock", ""), ("DockGlass", ""), ("DockBackdrop", ""), ("DockBackground", ""),
+            ("Solarium", ""), ("GlassView", "Dock"), ("GlassView", "Dock"),
+        ]
+        data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            let bytes = raw.bindMemory(to: UInt8.self)
+            let n = bytes.count
+            var i = 0
+            var cur = [UInt8]()
+            while i < n {
+                let c = bytes[i]
+                if c >= 0x20 && c < 0x7f {
+                    cur.append(c)
+                } else {
+                    if cur.count >= 6 && cur.count <= 120 {
+                        let str = String(decoding: cur, as: UTF8.self)
+                        let low = str.lowercased()
+                        if (low.contains("glass") && (low.contains("dock") || low.contains("backdrop") || low.contains("solarium")))
+                            || low.contains("solarium") {
+                            if found.count < 300 { found.insert(str) }
+                        }
+                    }
+                    cur.removeAll(keepingCapacity: true)
+                }
+                i += 1
+            }
+        }
+        for s in found.sorted() { print("[glassprobe] \(label) str: \(s)") }
+    }
+    fflush(stdout)
+}
 
 @main
 struct lara: App {
@@ -25,7 +106,7 @@ struct lara: App {
     @AppStorage("keepAlive") private var keepalive: Bool = false
     @AppStorage("showFMInTabs") private var showfmintabs: Bool = true
     @AppStorage("logsdisplaymode") private var logsdisplaymode: logsdisplaymode = .toolbar
-    @State private var selectedtab: taboptions = .applying
+    @State private var selectedtab: taboptions = .glass
     
     init() {
         #if DEBUG
@@ -49,37 +130,19 @@ struct lara: App {
     var body: some Scene {
         WindowGroup {
             TabView(selection: $selectedtab) {
-                ContentView()
-                    .tabItem {
-                        Image(systemName: "wrench.and.screwdriver.fill")
-                    }
-                    .tag(taboptions.applying)
-                
-                // this has gotta fucking go
-                TweaksView(mgr: mgr)
-                    .tabItem {
-                        Image(systemName: "ant.fill")
-                    }
-                    .tag(taboptions.tweaks)
-                
-                
-                // i'm gonna strangle you root (the weight of your actions will crush you)
-                if showfmintabs {
-                    SantanderView(startPath: "/")
-                        .tabItem {
-                            Image(systemName: "folder.fill")
-                        }
-                        .tag(taboptions.files)
+                NavigationStack {
+                    GlassControlView(mgr: mgr)
                 }
-                
-                // this too
-                if logsdisplaymode == .tabs {
-                    LogsView(logger: globallogger)
-                        .tabItem {
-                            Image(systemName: "terminal")
-                        }
-                        .tag(taboptions.logs)
+                .tabItem {
+                    Label("Glasser", systemImage: "circle.hexagongrid.fill")
                 }
+                .tag(taboptions.glass)
+
+                SantanderView(startPath: "/")
+                    .tabItem {
+                        Label("System Files", systemImage: "folder.fill")
+                    }
+                    .tag(taboptions.files)
             }
             .environmentObject(mgr)
             .overlay {
@@ -102,7 +165,7 @@ struct lara: App {
                 _ = CyanideHomeURLHandler.handle(url)
             }
             .onAppear {
-                let isAutorun = CommandLine.arguments.contains("-autorun") || CommandLine.arguments.contains("-primtest") || CommandLine.arguments.contains("-rcprobe") || CommandLine.arguments.contains("-rctest") || CommandLine.arguments.contains("-rcdump2") || CommandLine.arguments.contains("-rcdump3") || CommandLine.arguments.contains("-lifetest") || CommandLine.arguments.contains("-sysinit") || CommandLine.arguments.contains("-sigtermtest") || CommandLine.arguments.contains("-doubleinit")
+                let isAutorun = CommandLine.arguments.contains("-autorun") || CommandLine.arguments.contains("-primtest") || CommandLine.arguments.contains("-rcprobe") || CommandLine.arguments.contains("-rctest") || CommandLine.arguments.contains("-rcdump2") || CommandLine.arguments.contains("-rcdump3") || CommandLine.arguments.contains("-lifetest") || CommandLine.arguments.contains("-sysinit") || CommandLine.arguments.contains("-sigtermtest") || CommandLine.arguments.contains("-doubleinit") || CommandLine.arguments.contains("-glassprobe") || CommandLine.arguments.contains("-glassdockprobe") || CommandLine.arguments.contains("-glassapply") || CommandLine.arguments.contains("-glassreset") || CommandLine.arguments.contains("-glassdockclassic") || CommandLine.arguments.contains("-glassdockstock")
                 gAutorunMode = isAutorun
                 if isAutorun {
                     let docsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.path
@@ -156,6 +219,13 @@ struct lara: App {
                 // thanks
                 mgr.hasOffsets = emergencyfixfunctiontobereplacedlateronquestionmark()
                 if isAutorun {
+                        if CommandLine.arguments.contains("-glassprobe") {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                flaraGlassProbe()
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { exit(0) }
+                            }
+                            return
+                        }
                         if CommandLine.arguments.contains("-profiletest") {
                             let ok = RemoteProfileUpdater.shared.runSelfTest()
                             print("[profiletest] exit=\(ok ? 0 : 1)")
@@ -222,6 +292,112 @@ struct lara: App {
                                     print("[rcprobe] ds_run failed")
                                     fflush(stdout)
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { exit(1) }
+                                    return
+                                }
+                                if CommandLine.arguments.contains("-glassdockprobe") {
+                                    let gv = CFPreferencesCopyAppValue("SBDisableGlassDock" as CFString, kCFPreferencesAnyApplication)
+                                    let sv = CFPreferencesCopyAppValue("SBDisableGlassDock" as CFString, "com.apple.springboard" as CFString)
+                                    print("[glassdockprobe] pref SBDisableGlassDock global=\(String(describing: gv)) sb=\(String(describing: sv))")
+                                    fflush(stdout)
+                                    if !success {
+                                        print("[glassdockprobe] ds_run failed")
+                                        fflush(stdout)
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { exit(1) }
+                                        return
+                                    }
+                                    mgr.rcinit(process: "SpringBoard", migbypass: false) { rcok in
+                                        print("[glassdockprobe] rcinit=\(rcok ? 1 : 0)")
+                                        if rcok, let proc = mgr.sbProc {
+                                            DispatchQueue.global(qos: .userInitiated).async {
+                                                ch_remote_set_session(proc)
+                                                ch_glass_probe_dock()
+                                                fflush(stdout)
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { exit(0) }
+                                            }
+                                        } else {
+                                            fflush(stdout)
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { exit(1) }
+                                        }
+                                    }
+                                    return
+                                }
+                                if CommandLine.arguments.contains("-glassdockclassic") || CommandLine.arguments.contains("-glassdockstock") {
+                                    let enable = CommandLine.arguments.contains("-glassdockclassic")
+                                    let mgrRef = laramgr.shared
+                                    mgrRef.sbxescape { sbxOK in
+                                        DispatchQueue.global(qos: .userInitiated).async {
+                                            let store = PreferenceStore.shared
+                                            let value: Any? = enable ? true : nil
+                                            let r1 = store.write(changes: ["SBDisableGlassDock": value], to: .globalPreferences, mgr: mgrRef, saveOriginals: false)
+                                            let r2 = store.write(changes: ["SBDisableGlassDock": value], to: .springboard, mgr: mgrRef, saveOriginals: false)
+                                            store.flushPreferencesDaemon(for: .globalPreferences)
+                                            store.flushPreferencesDaemon(for: .springboard)
+                                            let sbDefaults = UserDefaults(suiteName: "com.apple.springboard")
+                                            if enable {
+                                                sbDefaults?.set(value, forKey: "SBDisableGlassDock")
+                                            } else {
+                                                sbDefaults?.removeObject(forKey: "SBDisableGlassDock")
+                                            }
+                                            let synced = sbDefaults?.synchronize() ?? false
+                                            let check = sbDefaults?.object(forKey: "SBDisableGlassDock") as? Bool
+                                            print("[glassdockclassic] enable=\(enable) sbx=\(sbxOK ? 1 : 0) global ok=\(r1.ok) \(r1.message) springboard ok=\(r2.ok) \(r2.message) cfprefs synced=\(synced) readback=\(String(describing: check))")
+                                            fflush(stdout)
+                                            mgrRef.rcinit(process: "SpringBoard", migbypass: false) { rcok in
+                                                print("[glassdockclassic] rcinit=\(rcok ? 1 : 0)")
+                                                fflush(stdout)
+                                                if rcok, let proc = mgrRef.sbProc {
+                                                    DispatchQueue.global(qos: .userInitiated).async {
+                                                        ch_remote_set_session(proc)
+                                                        ch_glass_exit_springboard()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    return
+                                }
+                                if CommandLine.arguments.contains("-glassapply") || CommandLine.arguments.contains("-glassreset") {
+                                    let isReset = CommandLine.arguments.contains("-glassreset")
+                                    if isReset {
+                                        UserDefaults.standard.removeObject(forKey: "GlasserGlassControlConfig")
+                                    } else {
+                                        let cfg: [String: Any] = [
+                                            "global": ["blur": 75.0, "transparency": 55.0, "dimming": 15.0,
+                                                       "reflections": false, "refraction": true, "borders": true],
+                                            "elements": [
+                                                "dock": ["included": true, "custom": true, "blur": 80.0, "transparency": 30.0, "dimming": 10.0],
+                                                "ccBackground": ["included": true, "custom": true, "blur": 20.0, "transparency": 60.0, "dimming": 10.0],
+                                                "ccButtons": ["included": false, "custom": false, "blur": 100.0, "transparency": 100.0, "dimming": 0.0],
+                                                "folders": ["included": true, "custom": false, "blur": 100.0, "transparency": 100.0, "dimming": 0.0],
+                                                "searchPill": ["included": false, "custom": false, "blur": 100.0, "transparency": 100.0, "dimming": 0.0],
+                                            ],
+                                            "dockDisabler": CommandLine.arguments.contains("-glassdockoff"),
+                                        ]
+                                        UserDefaults.standard.set(cfg, forKey: "GlasserGlassControlConfig")
+                                    }
+                                    print("[glassapply] reset=\(isReset) ds_run=\(success ? 1 : 0)")
+                                    fflush(stdout)
+                                    if !success {
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { exit(1) }
+                                        return
+                                    }
+                                    mgr.rcinit(process: "SpringBoard", migbypass: false) { rcok in
+                                        print("[glassapply] rcinit=\(rcok ? 1 : 0)")
+                                        fflush(stdout)
+                                        if rcok, let proc = mgr.sbProc {
+                                            DispatchQueue.global(qos: .userInitiated).async {
+                                                ch_remote_set_session(proc)
+                                                var why = [CChar](repeating: 0, count: 512)
+                                                let ok = ch_glass_apply_saved(&why, why.count)
+                                                print("[glassapply] ok=\(ok ? 1 : 0) why=\(String(cString: why))")
+                                                fflush(stdout)
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { exit(ok ? 0 : 1) }
+                                            }
+                                        } else {
+                                            fflush(stdout)
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { exit(1) }
+                                        }
+                                    }
                                     return
                                 }
                                 if CommandLine.arguments.contains("-lifetest") {
@@ -559,6 +735,7 @@ struct lara: App {
     }
     
     private func handleScenePhase(_ phase: ScenePhase) {
+        if gAutorunMode && CommandLine.arguments.contains("-glasshold") { return }
         switch phase {
         case .inactive:
             // App-switcher force-quit sends SIGKILL after .inactive without a

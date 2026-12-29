@@ -33,7 +33,7 @@ struct UpdateCheckerView: View {
             } header: {
                 HeaderLabel(text: "Status", icon: "arrow.triangle.2.circlepath")
             } footer: {
-                Text("Queries the lara-f2 GitHub releases feed. Network access is only used when you check or enable auto-check.")
+                Text("Queries the Glasser GitHub releases feed. Network access is only used when you check or enable auto-check.")
             }
 
             Section {
