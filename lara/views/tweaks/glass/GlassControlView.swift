@@ -331,6 +331,14 @@ struct GlassControlView: View {
                     GlassElementEditor(element: $element)
                 }
             }
+
+            Section(header: HeaderLabel(text: "About", icon: "info.circle")) {
+                NavigationLink {
+                    CreditsView()
+                } label: {
+                    Label(L("Credits"), systemImage: "heart.fill")
+                }
+            }
         }
         .navigationTitle("Glasser")
         .onAppear {

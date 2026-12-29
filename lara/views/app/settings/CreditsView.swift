@@ -9,8 +9,7 @@ import SwiftUI
 
 struct CreditsView: View {
     var body: some View {
-        NavigationStack {
-            List {
+        List {
                 LinkCreditCell(name: "Mr. Potato", description: "Glasser developer — X: @Thetechguy62893", url: "https://github.com/Mr-P0tat00") {
                     LocalCreditIcon(imageName: "MrPotatoAvatar")
                 }
@@ -137,8 +136,7 @@ struct CreditsView: View {
                         .foregroundColor(.secondary)
                 }
             }
-            .navigationTitle("Credits")
-        }
+        .navigationTitle("Credits")
     }
 }
 

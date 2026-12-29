@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 import Darwin
 
 enum taboptions {
-    case glass, applying, tweaks, files, logs
+    case glass, files
 }
 
 var weonadebugbuild_pjbweouttahereexclamationmark: Bool = false
@@ -134,41 +134,15 @@ struct lara: App {
                     GlassControlView(mgr: mgr)
                 }
                 .tabItem {
-                    Image(systemName: "circle.hexagongrid.fill")
+                    Label("Glasser", systemImage: "circle.hexagongrid.fill")
                 }
                 .tag(taboptions.glass)
 
-                ContentView()
+                SantanderView(startPath: "/")
                     .tabItem {
-                        Image(systemName: "wrench.and.screwdriver.fill")
+                        Label("System Files", systemImage: "folder.fill")
                     }
-                    .tag(taboptions.applying)
-                
-                // this has gotta fucking go
-                TweaksView(mgr: mgr)
-                    .tabItem {
-                        Image(systemName: "ant.fill")
-                    }
-                    .tag(taboptions.tweaks)
-                
-                
-                // i'm gonna strangle you root (the weight of your actions will crush you)
-                if showfmintabs {
-                    SantanderView(startPath: "/")
-                        .tabItem {
-                            Image(systemName: "folder.fill")
-                        }
-                        .tag(taboptions.files)
-                }
-                
-                // this too
-                if logsdisplaymode == .tabs {
-                    LogsView(logger: globallogger)
-                        .tabItem {
-                            Image(systemName: "terminal")
-                        }
-                        .tag(taboptions.logs)
-                }
+                    .tag(taboptions.files)
             }
             .environmentObject(mgr)
             .overlay {
