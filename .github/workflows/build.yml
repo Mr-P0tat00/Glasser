@@ -82,13 +82,22 @@ jobs:
 
       - name: write release notes
         run: |
-          cat <<EOF > release_notes.txt
-          lara nightly build
-          
-          Last 12 hours commits:
-          
-          ${COMMITS}
-          EOF
+          # Curated notes live in RELEASE_NOTES.md at the repo root; the
+          # commit list is appended below them so the release always shows
+          # what changed in this build.
+          if [ -f RELEASE_NOTES.md ]; then
+            cat RELEASE_NOTES.md > release_notes.txt
+          else
+            echo "# Glasser — Nightly" > release_notes.txt
+          fi
+          {
+            echo ""
+            echo "---"
+            echo ""
+            echo "## Commits in the last 12 hours"
+            echo ""
+            echo "${COMMITS}"
+          } >> release_notes.txt
 
       - name: update nightly release
         env:
@@ -96,12 +105,12 @@ jobs:
         run: |
           gh release view nightly >/dev/null 2>&1 || \
           gh release create nightly \
-            --title "Nightly" \
+            --title "Glasser Nightly" \
             --notes "initial nightly" \
             --prerelease
       
           gh release edit nightly \
-            --title "Nightly" \
+            --title "Glasser Nightly" \
             --notes-file release_notes.txt \
             --prerelease
       
