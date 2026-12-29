@@ -8,9 +8,9 @@ The app opens on the **Glasser** tab, which controls Liquid Glass:
 
 - **Per-element glass recipes** — Dock, Control Center background, Control Center buttons, App Folders, App Library and (experimental) Search Pill. Each element can be left at Apple's stock recipe, follow the global Appearance sliders, or use its own Blur / Transparency / Dimming settings.
 - **Presets** — Stock, Minimal Glass, Classic (iOS 18-inspired) and iOS 26 Beta 1.
-- **Global Liquid Glass switches** — Reflections, Refraction (experimental) and Glass Borders.
-- **Dock Background Disabler** — hides the Dock background while keeping icons visible.
-- **Live preview** — preview the tuned Control Center panel and Dock before applying.
+- **Global Liquid Glass switches** — Reflections, Refraction (experimental) and Glass Borders. (PS: THIS DOES NOT WROK YET)
+- **Dock Background Disabler** — hides the Dock background while keeping icons visible. (PS: THIS ONLY MAKES THE DOCK'S BACKGROUND GREY!)
+- **Live preview** — preview the tuned Control Center panel and Dock before applying. (PS: Not an very informative preview, may be deleted soon)
 - **Apply / Reset to Defaults** — recipe changes are applied to SpringBoard in memory and last until respring; global switches persist until reset.
 
 The tab bar has two tabs: **Glasser** and **System Files** (file browser rooted at `/`). Exploit and RemoteCall setup live in the Glasser tab.
