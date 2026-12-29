@@ -1,10 +1,6 @@
 # Glasser
 
-Glasser is a standalone iOS app for tuning the Liquid Glass materials on iOS 26/27, made by **Mr. Potato** ([X: @Thetechguy62893](https://x.com/Thetechguy62893), [GitHub: Mr-P0tat00](https://github.com/Mr-P0tat00)). It is built on top of the open-source [lara-f2](https://github.com/Ping-2o/lara-f2) codebase (GNU AGPL-3.0) and ships with its own light and dark app icons.
-
-- **Bundle ID:** `com.mrpotato.glasser`
-- **Display name:** Glasser
-- **Version:** 1.0.0 (1)
+Glasser is a standalone iOS app for tuning the Liquid Glass materials on iOS 26/27, made by **Mr. Potato** ([X: @Thetechguy62893](https://x.com/Thetechguy62893), [GitHub: Mr-P0tat00](https://github.com/Mr-P0tat00)). It is built on top of the open-source [lara-f2](https://github.com/Ping-2o/lara-f2).
 
 ## Features
 
@@ -18,15 +14,6 @@ The app opens on the **Glasser** tab, which controls Liquid Glass:
 - **Apply / Reset to Defaults** — recipe changes are applied to SpringBoard in memory and last until respring; global switches persist until reset.
 
 The remaining tabs retain the upstream feature set: exploit/RemoteCall setup, SpringBoard tweaks, file browser and logs.
-
-## App icon
-
-The app icon has both a light and a dark variant:
-
-- `lara/other/media.xcassets/AppIcon.appiconset/AppIcon-Light.png`
-- `lara/other/media.xcassets/AppIcon.appiconset/AppIcon-Dark.png`
-
-Source art lives in `Documents/Glasser-Icons` (`Glasser-Light.png`, `Glasser-Dark.png`) and is compiled into `Assets.car` with a dark appearance.
 
 ## Building
 
