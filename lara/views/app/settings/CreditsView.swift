@@ -11,10 +11,10 @@ struct CreditsView: View {
     var body: some View {
         NavigationStack {
             List {
-                LinkCreditCell(name: "Ping-2o", description: "Glasser maintainer", url: "https://github.com/Ping-2o") {
+                LinkCreditCell(name: "Ping-2o", description: "lara-f2 fork maintainer (upstream codebase)", url: "https://github.com/Ping-2o") {
                     LinkCreditIcon(url: "https://github.com/Ping-2o.png")
                 }
-                LinkCreditCell(name: "roooot", description: "Main Developer", url: "https://github.com/rooootdev") {
+                LinkCreditCell(name: "roooot", description: "Original lara developer (main developer)", url: "https://github.com/rooootdev") {
                     LinkCreditIcon(url: "https://github.com/rooootdev.png")
                 }
                 LinkCreditCell(name: "wh1te4ever", description: "Made the kernel-exploit helper", url: "https://github.com/wh1te4ever") {
