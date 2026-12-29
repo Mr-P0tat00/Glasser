@@ -821,12 +821,24 @@ typedef struct {
     const char *recipes;
 } CHGlassElement;
 
+// Recipe names below are the ones SpringBoard actually instantiates on
+// iOS 27 (dumped from its live MTMaterialView layers), not the legacy
+// iOS 18 names:
+//  - Control Center's live materials are `modules` (the 25 module views:
+//    color matrix only, no blur), `overlayBackground` (background blur +
+//    color matrix) and `privacyCenterBackground` (blur + tint). The old
+//    `modulesBackground` / `modulesSheer` pair is not used there anymore;
+//    editing the `modulesSheer` descendant recipe made SpringBoard crash
+//    when Control Center loaded, so only plain recipes are edited now.
+//  - The App Library backdrop is `homeScreenOverlay` (plus the iPad
+//    variant), which used to be lumped in with folders.
 static const CHGlassElement kCHGlassElements[] = {
     { "dock",         "dockDark,dockLight" },
-    { "ccBackground", "modulesBackground" },
-    { "ccButtons",    "modulesSheer" },
-    { "folders",      "folderDark,folderLight,folderDarkSimplified,folderLightSimplified,folderExpandedBackgroundHome,folderExpandedBackgroundHomeSimplified,homeScreenOverlay" },
-    { "searchPill",   "spotlightBlurBackground,spotlightLumSatBackground,knowledgeBackground,knowledgeBackgroundDark" },
+    { "ccBackground", "overlayBackground,privacyCenterBackground,modulesBackground" },
+    { "ccButtons",    "modules,auxiliary" },
+    { "folders",      "folderDark,folderLight,folderDarkSimplified,folderLightSimplified,folderExpandedBackgroundHome,folderExpandedBackgroundHomeSimplified" },
+    { "appLibrary",   "homeScreenOverlay,homeScreenOverlay-iPad" },
+    { "searchPill",   "spotlightBlurBackground,knowledgeBackground,knowledgeBackgroundDark" },
     { NULL, NULL },
 };
 

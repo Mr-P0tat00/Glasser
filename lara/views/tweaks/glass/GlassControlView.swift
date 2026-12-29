@@ -52,6 +52,7 @@ struct GlassControlConfig: Equatable {
         GlassElementState(id: "ccBackground", title: "Control Center Background", icon: "square.on.square", experimental: false),
         GlassElementState(id: "ccButtons", title: "Control Center Buttons", icon: "switch.2", experimental: false),
         GlassElementState(id: "folders", title: "App Folders", icon: "folder", experimental: false),
+        GlassElementState(id: "appLibrary", title: "App Library", icon: "square.grid.2x2", experimental: false),
         GlassElementState(id: "searchPill", title: "Search Pill", icon: "magnifyingglass", experimental: true),
     ]
 
@@ -210,6 +211,7 @@ extension GlassControlConfig {
             customize("ccBackground", blur: 25, transparency: 92, dimming: 0)
             customize("ccButtons", blur: 30, transparency: 92, dimming: 0)
             customize("folders", blur: 35, transparency: 90, dimming: 0)
+            customize("appLibrary", blur: 35, transparency: 90, dimming: 0)
             customize("searchPill", blur: 25, transparency: 90, dimming: 0)
         case .classic:
             blur = 75
@@ -222,6 +224,7 @@ extension GlassControlConfig {
             customize("ccBackground", blur: 75, transparency: 30, dimming: 20)
             customize("ccButtons", blur: 70, transparency: 30, dimming: 12)
             customize("folders", blur: 75, transparency: 30, dimming: 15)
+            customize("appLibrary", blur: 75, transparency: 30, dimming: 15)
             customize("searchPill", blur: 70, transparency: 35, dimming: 10)
         case .ios26Beta1:
             blur = 85

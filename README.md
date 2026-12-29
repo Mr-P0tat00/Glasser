@@ -6,7 +6,7 @@ Glasser is a standalone iOS app for tuning the Liquid Glass materials on iOS 26/
 
 The app opens on the **Glasser** tab, which controls Liquid Glass:
 
-- **Per-element glass recipes** — Dock, Control Center background, Control Center buttons, App Folders and (experimental) Search Pill. Each element can be left at Apple's stock recipe, follow the global Appearance sliders, or use its own Blur / Transparency / Dimming settings.
+- **Per-element glass recipes** — Dock, Control Center background, Control Center buttons, App Folders, App Library and (experimental) Search Pill. Each element can be left at Apple's stock recipe, follow the global Appearance sliders, or use its own Blur / Transparency / Dimming settings.
 - **Presets** — Stock, Minimal Glass, Classic (iOS 18-inspired) and iOS 26 Beta 1.
 - **Global Liquid Glass switches** — Reflections, Refraction (experimental) and Glass Borders.
 - **Dock Background Disabler** — hides the Dock background while keeping icons visible.
